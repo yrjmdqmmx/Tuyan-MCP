@@ -1,6 +1,6 @@
 {
   "sourceRepository": "https://github.com/yrjmdqmmx/Tuyan",
-  "sourceRevision": "9372209c8bb635bf78235b818111e6469173688f",
+  "sourceRevision": "3e4027dc8248368bfa2817ca347a0caf72f134bb",
   "sourceDirty": false,
   "knowledgeVersion": "1.2.1",
   "knowledgeHash": "69dcae01db1e67a637a715c5c110535f352cf7a15559f3cc5c06bdf66259cea1",
@@ -18,6 +18,7 @@
     "packages/tuyan-knowledge/src/hash.js": "0dddc761a7fe65f1edac3ba6506776a869379396799386a7d4534de5162d0323",
     "packages/tuyan-knowledge/src/index.js": "650f31712b8a033a75e54b7779cd8baccf152adbe684586ccfeb308834e3ced0",
     "packages/tuyan-knowledge/src/journals.js": "5409fb491e18cac67c84d8ce9c7843e59c77f4bd53d26ad4681a1bccdd7838ca",
+    "packages/tuyan-knowledge/src/offline-catalogs.js": "05df98f2d702689d8d4e1756cebb32de4967249f153856af1543bb06f9325918",
     "packages/tuyan-knowledge/src/schemas.js": "2dd154248109378bdfe144b310dfbb7aff3828c898e53d9dde7e1f5d94a54f62",
     "packages/tuyan-knowledge/src/taxonomy.js": "261e693d5682d761604bd1237783d9146d427b795ab6a64f32786f3afc3da8cb",
     "packages/tuyan-knowledge/src/workflow-contract.js": "449cd7d6639acd04b6de3b9f0b0696ecacbf9fbfc06cd90d38d44376648f0612",
