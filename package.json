@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/express": "2.0.0",
-    "@modelcontextprotocol/node": "2.0.0",
+    "@modelcontextprotocol/node": "2.1.0",
     "@modelcontextprotocol/server": "2.0.0",
     "@paperbanana/tuyan-knowledge": "file:packages/tuyan-knowledge",
     "express": "4.22.1"
