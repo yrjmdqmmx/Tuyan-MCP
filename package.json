@@ -19,7 +19,7 @@
     "@modelcontextprotocol/node": "2.0.0",
     "@modelcontextprotocol/server": "2.0.0",
     "@paperbanana/tuyan-knowledge": "file:packages/tuyan-knowledge",
-    "express": "4.22.1"
+    "express": "4.22.3"
   },
   "devDependencies": {
     "ajv": "8.17.1",
