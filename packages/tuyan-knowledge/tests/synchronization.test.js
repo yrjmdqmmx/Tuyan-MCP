@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import Ajv2020 from 'ajv/dist/2020.js';
 import { createOfflineSnapshot, getWorkflowBundle, getJournalProfile, readResource, sha256Canonical, TUYAN_MANIFEST, JOURNAL_INDEX } from '../src/index.js';
-import { FIGURE_TYPES, FIGURE_GROUPS, figureContract } from '../../figure-taxonomy/src/index.js';
+import { FIGURE_TYPES, FIGURE_GROUPS, figureContract, agentTypes } from '../../figure-taxonomy/src/index.js';
 import { JOURNALS, JOURNAL_VERSION, JOURNAL_ARCHIVES } from '../../api/src/journal-catalog.js';
 import { activeJournalRules, journalSnapshot } from '../../api/src/journal-rules.js';
 import { validateArtifactDocument } from '../src/agent-runtime-entry.js';
@@ -15,9 +16,19 @@ test('complete offline content is verifiably hashed, including all type and jour
     const contract = content.taxonomy.contracts[type.id];
     const original = figureContract({ figureTypeId: type.id });
     for (const field of Object.keys(original)) assert.deepEqual(contract[field], original[field]);
-    assert.deepEqual(contract.availableVariants, type.variants);
+    const offline = agentTypes.find(entry => entry.id === type.id);
+    assert.deepEqual(contract.availableVariants, offline.variants);
+    assert.deepEqual(content.taxonomy.types.find(entry => entry.id === type.id).variants, offline.variants);
+    const variants = offline.variants.map(variant => {
+      if (!['bar.v1','bar.v2','bar.v4'].includes(variant.id)) return variant;
+      assert.equal(variant.support.execution, 'unavailable');
+      return {...variant, support:{specification:'defined',execution:'deterministic',validation:'same_scene_numeric_and_export_verified'}};
+    });
+    assert.deepEqual(type.variants, variants);
   }
   assert.deepEqual(content.journals.archives, JSON.parse(JSON.stringify(JOURNAL_ARCHIVES)));
+  assert.deepEqual(content.semanticPalettes, readResource('tuyan://palettes/semantic/v1'));
+  assert.deepEqual(content.journalStyleCards, readResource('tuyan://journals/style-cards/v1'));
   const altered = structuredClone(content);
   altered.journals.archives[JOURNAL_VERSION].journals[0].rules[0].text += 'changed';
   assert.notEqual(sha256Canonical(altered), manifest.knowledgeHash);
@@ -42,6 +53,9 @@ test('public journal resources preserve dates, source records and immutable hist
     const resource = readResource(uri);
     assert.deepEqual(resource, JSON.parse(JSON.stringify(JOURNAL_ARCHIVES[version])));
     assert.equal(sha256Canonical(resource), sha256);
+    assert.ok(Object.isFrozen(resource));
+    assert.ok(Object.isFrozen(resource.journals[0].rules[0]));
+    assert.equal(resource.policySchemaVersion, JOURNAL_ARCHIVES[version].policySchemaVersion);
     assert.equal(TUYAN_MANIFEST.resourceHashes[uri], sha256);
     for (const journal of resource.journals) for (const id of journal.sourceIds) assert.ok(resource.sources[id]);
   }
@@ -61,6 +75,19 @@ test('local journal selection matches Web applicability for every journal and su
   const old = getJournalProfile({ journalId: 'plos-one', version: '2026-10-13.v1', stage: 'initial', purpose: 'main', contentType: 'schematic', rasterKind: 'color', widthMm: 89 });
   assert.equal(old.snapshot.version, '2026-10-13.v1');
   assert.throws(() => getJournalProfile({ ...old.snapshot.selection, version: '2099-missing' }), /版本不可用/);
+});
+
+test('figure-type journal classifications survive the v2 offline schema and local profile', () => {
+  const schema = createOfflineSnapshot().schemas.figureSpec.properties.journalSelection;
+  const validate = new Ajv2020().compile(schema);
+  const selection = { journalId:'nature', version:JOURNAL_VERSION, stage:'initial', purpose:'main',
+    contentType:'data', rasterKind:'color', widthMm:89, contentSource:'figure-type', figureTypeId:'bar' };
+  assert.equal(validate(selection), true);
+  assert.deepEqual(getJournalProfile(selection).snapshot.selection, selection);
+  assert.equal(validate({...selection, contentSource:'untrusted'}), false);
+  assert.equal(validate({...selection, figureTypeId:''}), false);
+  const {contentSource,figureTypeId,...legacy} = selection;
+  assert.equal(validate(legacy), true);
 });
 
 test('hashes survive JSON transport when source catalogs contain undefined optional values', () => {

@@ -1,11 +1,18 @@
 # Tuyan anonymous MCP
 
-Knowledge **1.2.1**. Public read-only figure taxonomy, workflows, schemas, versioned journal rules and provenance metadata. The single tool tuyan.get_workflow_bundle keeps its five enum fields. No research inputs, credentials, accounts or generation jobs are accepted.
+Knowledge **1.3.0** · anonymous, stateless Streamable HTTP at https://tuyansci.cn/mcp
 
-Hosted endpoint: https://tuyansci.cn/mcp . [Skill source](https://github.com/yrjmdqmmx/Tuyan-Skill).
+Read tuyan://manifest for versions and hashes. The only tool, tuyan.get_workflow_bundle, accepts exactly operation, visualCategory, outputFormat, locale and knowledgeMajor (1). It rejects additional fields.
 
-For local hosting use Node.js 24+, npm ci, npm test, then npm start. HOST defaults to 127.0.0.1 and PORT to 3000; MCP_HOST controls the permitted host. The listener is /mcp. Local tests use fake dependencies and public knowledge only.
+| Public resource | Contents |
+| --- | --- |
+| tuyan://figures/taxonomy/v1 | Figure types and contracts |
+| tuyan://journals/index/v1 | All immutable archives through v14, with sources and applicability |
+| tuyan://palettes/semantic/v1 | Five palette roles, journal presets and [license notices](licenses/SCIENTIFIC_PALETTES_LICENSES.md) |
+| tuyan://journals/style-cards/v1 | 12 design references with palette IDs, guideline URLs and DOIs |
 
-Resources include tuyan://manifest, tuyan://figures/taxonomy/v1, tuyan://journals/index/v1 and every listed immutable journal version. Both v1 historical artifact schemas and v2 evidence-bound schemas remain available. Journal filtering occurs in the client, never by sending study contents to MCP.
+Historical v1 and evidence-bound v2 artifact schemas remain available. Use the [local Skill](https://github.com/yrjmdqmmx/Tuyan-Skill) for project locks, caption checks and editable slide guidance. Never submit research content, project bindings, credentials or generation requests to MCP.
 
-This repository is exported from the production Tuyan monorepo with scripts/sync-agent-distributions.mjs, including all figure-taxonomy and journal source dependencies. distribution.json records version and source file hashes. Run the exporter and tests for updates rather than editing an independent catalog.
+## Acceptance boundary
+
+Use Node.js 24+, npm ci, npm test and npm start in the server distribution. Local tests exercise public knowledge and the read-only /mcp route. Check hosted availability and client discovery separately. The Tuyan monorepo exporter records the source revision and file hashes in distribution.json.

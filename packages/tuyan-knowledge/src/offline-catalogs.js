@@ -11,11 +11,14 @@ const { manifest, ...content } = JSON.parse(bytes);
 export const KNOWLEDGE_HASH = manifest.knowledgeHash;
 // Public snapshot resources are independent of the exports used by the rules.
 export const KNOWLEDGE_CONTENT = structuredClone(content);
+export const SEMANTIC_PALETTE_REGISTRY = freezeContract(content.semanticPalettes);
+export const JOURNAL_STYLE_REGISTRY = freezeContract(content.journalStyleCards);
 const { journals, taxonomy, categories, schemas, legacySchemas } = content;
 
 export const {
-  archives: JOURNAL_ARCHIVES, version: JOURNAL_VERSION, verifiedOn: VERIFIED_ON,
+  version: JOURNAL_VERSION, verifiedOn: VERIFIED_ON,
 } = journals;
+export const JOURNAL_ARCHIVES = freezeContract(journals.archives);
 export const { journals: JOURNALS, sources: JOURNAL_SOURCES } = JOURNAL_ARCHIVES[JOURNAL_VERSION];
 export const {
   version: TAXONOMY_VERSION, groups: FIGURE_GROUPS, types: FIGURE_TYPES,
@@ -41,3 +44,4 @@ function freezeContract(value) {
 }
 export const WORKFLOW_CONTRACT = freezeContract(content.workflowContract);
 export const WORKFLOW_TEXT = Object.freeze(content.workflowText);
+export { FIGURE_TYPES as agentTypes };
